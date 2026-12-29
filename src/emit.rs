@@ -96,8 +96,8 @@ pub fn emit_destructor_suffix(structure: &Structure, group: &mut TokenStream, su
 					inner.extend([TokenTree::Punct(Punct::new(',', Spacing::Alone))]);
 				}
 				for attribute in &field.attributes {
-					if attribute.name_eq("cfg") {
-						attr(&mut inner, "cfg", attribute.value.as_ref().unwrap().1.clone());
+					if let Some(value) = attribute.get_cfg() {
+						attr(&mut inner, "cfg", value.clone());
 					}
 				}
 				let name = &field.name;
@@ -126,8 +126,8 @@ pub fn enum_to_match(
 		}
 
 		for attribute in &variant.0.attributes {
-			if attribute.name_eq("cfg") {
-				attr(&mut group, "cfg", attribute.value.as_ref().unwrap().1.clone());
+			if let Some(value) = attribute.get_cfg() {
+				attr(&mut group, "cfg", value.clone());
 			}
 		}
 
@@ -191,8 +191,8 @@ fn map_fields<F: for<'a> FnMut(EitherField<'_>, &'a mut TokenStream)>(
 				}
 
 				for attribute in &field.attributes {
-					if attribute.name_eq("cfg") {
-						attr(&mut inner, "cfg", attribute.value.as_ref().unwrap().1.clone());
+					if let Some(value) = attribute.get_cfg() {
+						attr(&mut inner, "cfg", value.clone());
 					}
 				}
 				field_cb(EitherField::Unnamed(field), &mut stream);
@@ -204,12 +204,12 @@ fn map_fields<F: for<'a> FnMut(EitherField<'_>, &'a mut TokenStream)>(
 			for (idx, field) in fields.iter().enumerate() {
 				if idx > 0 {
 					let punct = Punct::new(',', Spacing::Alone);
-					stream.extend(std::iter::once(punct));
+					inner.extend(std::iter::once(punct));
 				}
 
 				for attribute in &field.attributes {
-					if attribute.name_eq("cfg") {
-						attr(&mut inner, "cfg", attribute.value.as_ref().unwrap().1.clone());
+					if let Some(value) = attribute.get_cfg() {
+						attr(&mut inner, "cfg", value.clone());
 					}
 				}
 				field_cb(EitherField::Named(field), &mut stream);

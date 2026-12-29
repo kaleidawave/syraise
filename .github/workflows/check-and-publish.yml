@@ -20,7 +20,7 @@ jobs:
       run: cargo clippy
 
     - name: Format
-      run: cargo fmt
+      run: cargo fmt --check
 
   publish:
     if: ${{ github.ref == 'refs/heads/main' }}
